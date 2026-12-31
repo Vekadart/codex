@@ -213,3 +213,6 @@ dialog.mapd{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:non
 .rw .ex{opacity:.85;font-size:15px;margin-top:2px}.gal small,.sac small{font-weight:400;font-size:14px;color:var(--mu);line-height:1.15}.gal .on small{color:var(--on)}
 #loupe{display:none}@media(max-width:779px){#loupe{display:grid;place-items:center;position:absolute;z-index:3;right:max(14px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));width:46px;padding:0;background:var(--hd);border-color:var(--br);color:var(--gold)}#loupe .ic{width:24px;height:24px}.sac{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}}
 #toast{pointer-events:none}#toast button{pointer-events:auto}
+/* Inventaire */
+.hv{margin:0 0 14px}.hv .chip{min-height:46px;padding:4px 18px}.obj .obt{display:flex;align-items:center;gap:10px}.obj .obt>.ic{width:28px;height:28px;color:#e2b673;flex:none}.obj .obt>.ttl{flex:1;min-width:0;overflow-wrap:anywhere}.obj .pre{margin:6px 0;overflow-wrap:anywhere}.obj>p{margin:4px 0}.obj>.row{margin-top:10px}.obj.ep{border-color:var(--gold)}.obj.vide{opacity:.72}
+@media(max-width:640px){.obj>.row{gap:6px}.obj>.row .mini{padding:3px 8px;font-size:15px}.obj>.row .use{padding:4px 10px;font-size:16px}}

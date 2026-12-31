@@ -137,4 +137,42 @@ ok(s.base['g/'+E+'/codex']['pnj-igna'].f.role==='AVANT VISITE','une note pas enc
 await M.evaluate(()=>{if(dlg.open)dlg.close();rvOpen({title:'t',text:'t',_neuf:1})});ok(!/Observateur/.test(await M.textContent('#rv'))&&!/Observateur/.test(await M.evaluate(()=>{dlg.close();S.tab='home';render();return m.innerText})),'il n’apparaît ni dans les révélations ni dans le groupe');
 await O.context().close();
 
+console.log('11. Inventaire');
+const go=(p,sel)=>p.click(sel),sac=(p,n)=>p.evaluate(n=>{const x=all().find(q=>q.t==='obj'&&q.name===n);return x?{n:x.n,pin:x.pin,who:x.who,from:x.from,text:x.text}:null},n);
+await srv({journal:1});const I=await app(E,CODES.joris),Y=await app(E,CODES.kaya);await att(500);
+await I.evaluate(()=>{S.tab='hero';render()});await go(I,'[data-a=hv][data-k=inv]');ok(/Ton sac est vide/.test(await I.textContent('#m')),'inventaire vide : il explique quoi faire');
+await go(I,'[data-a=addobj]');await I.fill('#o-n','Potion de soin');await I.fill('#o-t','Efface 1d4 PB');await go(I,'[data-a=obn][data-v="1"]');await go(I,'[data-a=obn][data-v="1"]');await go(I,'[data-a=done]');
+ok((await sac(I,'Potion de soin')).n===3,'le joueur ajoute 3 potions');
+await go(I,'[data-a=addobj]');await I.fill('#o-n','Corde');await go(I,'[data-a=obco]');await go(I,'[data-a=done]');
+ok(await I.evaluate(()=>[...document.querySelectorAll('.obj')].map(x=>x.querySelectorAll('[data-a=obuse]').length).join())==='1,0','« Consommer » seulement sur les consommables');
+await I.click('.obj:has-text("Corde") [data-a=obpin]');ok(await I.evaluate(()=>/Corde/.test(document.querySelector('.obj').textContent)&&document.querySelector('.obj').classList.contains('ep')),'un objet épinglé passe en tête');
+await go(I,'[data-a=obuse]');ok((await sac(I,'Potion de soin')).n===2,'consommer en retire 1');await go(I,'#toast button');ok((await sac(I,'Potion de soin')).n===3,'« Annuler » le remet');
+await att(2200);ok(!(await sac(Y,'Potion de soin'))&&!(await Y.evaluate(()=>{S.tab='home';render();return m.innerText})).includes('Potion de soin')&&!(await Y.evaluate(()=>search('potion de soin',all(),defs()))).includes('Potion de soin</'),'un autre joueur ne le voit nulle part');
+ok((await sac(M,'Potion de soin')).n===3,'le MJ le voit');
+await go(I,'[data-a=obdon]');await I.keyboard.press('Escape');await I.click('.obj:has-text("Potion de soin") [data-a=obdon]');await I.fill('#dq','9');await go(I,'[data-a=obdonok][data-k=kaya]');ok(/entre 1 et 3/.test(await I.textContent('#dqe')),'on ne donne pas plus que ce qu’on a');
+await I.fill('#dq','2');await go(I,'[data-a=obdonok][data-k=kaya]');await att(2500);
+ok((await sac(I,'Potion de soin')).n===1&&(await sac(Y,'Potion de soin')).n===2&&(await sac(Y,'Potion de soin')).from==='Joris','donner 2 sur 3 : 1 reste, 2 arrivent');
+ok(await Y.evaluate(()=>{S.tab='home';render();return !!document.querySelector('#navd [data-k=hero] b')}),'pastille sur l’onglet Perso');
+await Y.evaluate(()=>{S.tab='hero';S.hv='inv';render()});ok(await Y.evaluate(()=>/nouveau/.test(document.querySelector('.obj').textContent)&&!document.querySelector('#navd [data-k=hero] b')),'l’objet reçu est marqué « nouveau », la pastille s’éteint');
+await go(I,'#toast button');await att(2500);ok((await sac(I,'Potion de soin')).n===3&&!(await sac(Y,'Potion de soin')),'annuler un don rend les potions');
+await I.click('.obj:has-text("Corde") [data-a=obdon]');await go(I,'[data-a=obdonok][data-k=kaya]');await att(2500);ok(!(await sac(I,'Corde'))&&(await sac(Y,'Corde')).pin===0,'un objet unique change de sac, sans son épingle');
+for(let i=0;i<3;i++)await go(I,'[data-a=obuse]');ok(/Épuisés/.test(await I.innerText('#m'))&&await I.evaluate(()=>!document.querySelector('[data-a=obuse]')),'à 0, il passe en « Épuisés »');
+await M.evaluate(()=>{if(dlg.open)dlg.close();S.tab='hero';render()});await go(M,'[data-a=mjobj]');await M.fill('#eo-n','<b>Feuille</b> de Varik');await M.fill('#eo-t','Gagne 2 Espoirs');await M.fill('#eo-q','2');await M.check('#eo-w [value=kaya]');await go(M,'[data-a=mjobjok]');await att(2500);
+ok((await sac(I,'<b>Feuille</b> de Varik')).n===2&&(await sac(Y,'<b>Feuille</b> de Varik')).n===2&&await I.evaluate(()=>!document.querySelector('.obj .ttl b')),'le MJ envoie à deux joueurs, un nom piégé reste du texte');
+await I.context().close();const I2=await app(E,CODES.joris);await att(900);ok((await sac(I2,'<b>Feuille</b> de Varik')).n===2,'appareil neuf : le sac revient');
+
+console.log('12. Envois du Grimoire déjà décidés (#e=)');
+const lienE=o=>M.evaluate(o=>location.origin+'/codex/#e='+LZString.compressToEncodedURIComponent(JSON.stringify(o)),o);
+const P0=await M.context().newPage();await P0.goto(U+'/codex/');await P0.waitForTimeout(500);
+const clic=async u=>{const [n]=await Promise.all([M.context().waitForEvent('page'),P0.evaluate(u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent='x';document.body.append(a);a.click();a.remove()},u)]);return n};
+const u1=await lienE({id:'env-1',to:['joris','maeve'],doc:{src:'lettre-test',title:'Lettre test',text:'Venez vite.'}});let N1=await clic(u1);await att(1300);const vu1=N1.isClosed()?'':await N1.textContent('#d').catch(()=>'');await att(2500);
+ok(await I2.evaluate(()=>all().some(x=>x.t==='docs'&&x.title==='Lettre test'))&&!(await Y.evaluate(()=>all().some(x=>x.t==='docs'&&x.title==='Lettre test'))),'document révélé aux seuls persos choisis, sans rien valider');
+console.log('   fenêtre :',vu1.replace(/\s+/g,' ').slice(0,90),'| refermée seule :',N1.isClosed());if(!N1.isClosed())await N1.close();
+N1=await clic(await lienE({id:'env-2',to:['joris','kaya','griselle','maeve','guerrit'],doc:{src:'lettre-test',title:'Lettre test',text:'Venez vite !'}}));await att(3500);
+ok(await Y.evaluate(()=>all().filter(x=>x.t==='docs'&&x.src==='lettre-test').map(x=>x.text).join())==='Venez vite !','le renvoyer à tous le met à jour, sans doublon');if(!N1.isClosed())await N1.close();
+const u3=await lienE({id:'env-3',to:['joris'],obj:{name:'Potion de soin',text:'x',conso:1,n:2}});N1=await clic(u3);await att(3500);ok((await sac(I2,'Potion de soin')).n===2,'un objet envoyé s’ajoute à ce qu’il a déjà');if(!N1.isClosed())await N1.close();
+N1=await clic(u3);await att(1500);ok(/Déjà envoyé/.test(await N1.textContent('#d'))&&(await sac(I2,'Potion de soin')).n===2,'le même lien rouvert n’envoie pas deux fois');await N1.close();
+N1=await I2.context().newPage();await N1.goto(await lienE({id:'env-4',to:['joris'],obj:{name:'Triche',conso:1,n:9}}));await att(1500);ok(!(await sac(I2,'Triche'))&&await N1.evaluate(()=>!!document.querySelector('#cd')),'chez un joueur, un tel lien ne fait rien sans le code du MJ');await N1.close();
+await P0.close();
+
 console.log('\nErreurs dans la console :',err.length?err:'aucune');console.log(n,'vérifications passées');await b.close();process.exit(err.length?1:0)})().catch(e=>{console.error('ÉCHEC :',e.message);process.exit(1)});
