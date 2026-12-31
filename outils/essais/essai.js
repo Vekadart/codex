@@ -118,4 +118,23 @@ const [dl]=await Promise.all([M.waitForEvent('download'),M.evaluate(()=>file())]
 for(const t of ['home','hero','quests','npcs','mysteres','docs','notes','places','factions','liens','cale','rules','guide'])await K.evaluate(t=>{S.tab=t;render()},t);
 await K.evaluate(()=>{share()});ok(!(await K.textContent('#d')).match(/Messenger|compte Claude|Copier pour le groupe/),'plus de Messenger ni de compte Claude dans « Sauvegarde et réglages »');
 ok(!(await K.evaluate(()=>{S.tab='guide';dlg.close();render();return m.innerText})).match(/Messenger|compte Claude|copier-coller/i),'… ni dans le guide');
+console.log('10. Observateur : il regarde et essaie, rien ne part');
+await srv({journal:1});const O=await app(E,'1345');await att(500);
+ok(await O.evaluate(()=>S.me==='obs'&&me()==='Observateur')&&/En visite/.test(await stat(O)),'le code de l’observateur ouvre la visite');
+ok(await O.evaluate(()=>all().some(x=>x.t==='msg'&&x.text==='Kael me doit une bière.')&&!all().some(x=>x.t==='docs'&&x.title==='Billet pour Maeve')&&!get('u-r1')),'il voit les notes du groupe, pas les pages réservées');
+for(const t of ['home','hero','quests','npcs','mysteres','docs','notes','places','factions','liens','cale','rules','guide'])ok(!/undefined|NaN/.test(await O.evaluate(t=>{S.tab=t;render();return m.innerText},t)),'onglet '+t+' : rien de cassé');
+await O.evaluate(()=>{put('pnj-kael','npcs',{notes:'ESSAI VISITE'});put('v-msg','msg',{ref:'pnj-kael',text:'ESSAI VISITE',by:me(),at:Date.now()});put('v-page','notes',{who:sid(),title:'ESSAI VISITE'},true);setS({lvl:7});render()});await att(2200);
+ok(await O.evaluate(()=>get('pnj-kael').notes==='ESSAI VISITE'&&sheet().lvl===7),'ses essais s’affichent chez lui');
+await M.evaluate(()=>put('pnj-kael','npcs',{role:'Capitaine, vu en visite'}));await att(2200);
+ok(await O.evaluate(()=>get('pnj-kael').role)==='Capitaine, vu en visite','il suit le groupe en direct');
+await O.reload();await O.waitForTimeout(1500);await att(1500);s=await srv();
+ok(!JSON.stringify(s.base).includes('ESSAI VISITE')&&!Object.keys(s.base).some(c=>c.includes('p_obs')),'même après un rechargement, rien n’est parti en ligne');
+await O.evaluate(()=>who());await O.fill('#cd',CODES.griselle);await O.waitForSelector('[data-a=close]');await O.click('[data-a=close]');await O.evaluate(()=>put('pnj-kael','npcs',{status:'Allié'}));await att(2500);s=await srv();
+ok(!JSON.stringify(s.base).includes('ESSAI VISITE')&&await O.evaluate(()=>get('pnj-kael').notes!=='ESSAI VISITE'&&!S.r['v-msg']&&!S.p['v-page']&&!S.av),'s’il prend ensuite un vrai perso, ses essais ont disparu');
+ok(s.base['g/'+E+'/codex']['pnj-kael'].f.status==='Allié','… et ce vrai perso écrit normalement');
+await O.evaluate(()=>{__reseau(false);put('pnj-igna','npcs',{role:'AVANT VISITE'});become('obs','1345');dlg.close();__reseau(true)});await att(2500);await O.evaluate(c=>become('griselle',c),CODES.griselle);await att(2500);s=await srv();
+ok(s.base['g/'+E+'/codex']['pnj-igna'].f.role==='AVANT VISITE','une note pas encore partie avant la visite n’est pas perdue');
+await M.evaluate(()=>{if(dlg.open)dlg.close();rvOpen({title:'t',text:'t',_neuf:1})});ok(!/Observateur/.test(await M.textContent('#rv'))&&!/Observateur/.test(await M.evaluate(()=>{dlg.close();S.tab='home';render();return m.innerText})),'il n’apparaît ni dans les révélations ni dans le groupe');
+await O.context().close();
+
 console.log('\nErreurs dans la console :',err.length?err:'aucune');console.log(n,'vérifications passées');await b.close();process.exit(err.length?1:0)})().catch(e=>{console.error('ÉCHEC :',e.message);process.exit(1)});
