@@ -426,8 +426,17 @@ const L=Object.values(G);if(!L.length)return{e:'Ce message est coupé. Recopie-l
 return{j:o[0],all:o}}
 function pack(full){return JSON.stringify({app:'codex-astrea',v:2,by:me(),full:!!full,r:Object.values(S.r),...(full?{p:Object.values(S.p).filter(mineP)}:{})})}
 let IMPT='';
+/* Installation : Chrome et Edge savent ouvrir leur fenêtre d'installation ; Apple ne le permet à aucun site, on montre alors la marche à suivre */
+let PRO=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PRO=e});
+window.addEventListener('appinstalled',()=>{PRO=null});
+const installee=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function installe(){if(PRO){const p=PRO;PRO=null;p.prompt();return}
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+$('#ins').innerHTML=ios?'Sur iPad et iPhone, dans <b>Safari</b> : d’abord <b>Copier le lien d’invitation</b> (juste en dessous), puis bouton <b>Partager</b> (le carré avec une flèche), <b>Sur l’écran d’accueil</b>, <b>Ajouter</b>. Colle le lien à la première ouverture.':'Ouvre le menu <b>⋮</b> du navigateur (ou l’icône au bout de la barre d’adresse), puis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.'}
 function share(){if(!S.gk)return cle();modal(`<h2>Sauvegarde et réglages</h2>
 <h3>Où sont tes notes</h3><p>${net==='live'?'Tu es en direct avec le groupe : tout est gardé en ligne et arrive chez les autres au fur et à mesure.':net==='wait'?'Le codex rejoint la base en ligne…':net==='full'?'La base en ligne est pleine pour aujourd’hui. Tes notes restent sur cet appareil et partiront à la prochaine ouverture.':net==='refus'?'La clé du groupe est refusée. Tes notes restent sur cet appareil.':'La connexion est coupée. Tes notes restent ici et partiront au retour du réseau.'}${S.me==='mj'?' Tes brouillons et tes pages privées de MJ, eux, restent sur cet appareil.':''}</p>
+${installee()?'':'<h3>Installer sur cet appareil</h3><p><button class="pri" data-a="installe">Installer l’application</button></p><p id="ins" role="status"></p>'}
 <h3>Installer sur un autre appareil</h3><p>Ouvre ce lien sur l’autre appareil, ou colle-le dans l’appli installée. Ne le publie pas : il ouvre le codex du groupe.</p><p><button class="pri" data-a="invite">Copier le lien d’invitation</button></p>
 <h3>Sauvegarde</h3><p>Un filet de sécurité, à garder pour toi : elle contient aussi ton perso et tes pages privées.</p><p><button data-a="file">Télécharger la sauvegarde</button></p>
 <h3>Recevoir une sauvegarde</h3><p>Les notes reçues s’ajoutent à celles qu’on a déjà. Rien n’est écrasé.</p><label for="fi">Choisis le fichier</label><input type="file" id="fi" accept=".json,.txt,application/json,text/plain"><p class="row"><button class="pri" data-a="import">Ajouter à mon codex</button><span id="er" role="alert"></span></p>
@@ -511,7 +520,7 @@ code(){const v=$('#cd').value.trim(),k=Object.keys(LOCK).find(p=>hsh('astrea|'+p
 share(){share()},close(){dlg.close()},file(){file()},
 import(){if(!IMPT){$('#er').textContent='Choisis d’abord un fichier.';return}const r=imp(IMPT);if(typeof r==='string'){$('#er').textContent=r;return}dlg.close();render();toast(r?`${r} élément${r>1?'s':''} ajouté${r>1?'s':''} ou mis à jour.`:'Tu avais déjà tout.')},
 arrok(){const o=ARR;ARR=null;const r=o?imp(JSON.stringify(o)):0;dlg.close();render();toast(typeof r==='string'?r:r?`${r} élément${r>1?'s':''} ajouté${r>1?'s':''} ou mis à jour.`:'Tu avais déjà tout.');suite()},arrno(){ARR=null;dlg.close();suite()},
-cle(){cle()},cleok(){const k=cleDe($('#ck').value);if(!k){$('#cke').textContent='Ce n’est pas un lien d’invitation complet.';return}if(k===S.gk&&net!=='refus'){dlg.close();return suite()}setKey(k)},
+installe(){installe()},cle(){cle()},cleok(){const k=cleDe($('#ck').value);if(!k){$('#cke').textContent='Ce n’est pas un lien d’invitation complet.';return}if(k===S.gk&&net!=='refus'){dlg.close();return suite()}setKey(k)},
 async invite(){if(!S.gk)return cle();const t=invit();if(await clip(t))return toast('Lien d’invitation copié. Envoie-le en privé, ne le publie pas.');modal('<h2>Lien d’invitation</h2><div id="cph"></div><p><button class="pri" data-a="close">Fermer</button></p>');byHand(t)},
 maj(){flushLS();MAJ=true;if(NEUF&&NEUF.waiting)NEUF.waiting.postMessage('saute');else location.reload()},
 colors(){colors()},colreset(){delete S.col;applyCol(dc());persist();colors()},
