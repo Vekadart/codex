@@ -13,7 +13,8 @@ await srv({vide:1});
 console.log('1. Deux joueurs, même groupe : notes en direct, fusion champ par champ');
 const J=await app(E,CODES.joris),K=await app(E,CODES.kaya);
 ok(await stat(J)==='En direct avec le groupe'&&await stat(K)==='En direct avec le groupe','les deux sont en direct');
-ok(J.url()===U+'/codex/','la clé a disparu de l’adresse');
+ok(J.url().startsWith(U+'/codex/#k='),'la clé reste dans l’adresse');
+const N=await (await b.newContext({serviceWorkers:'block'})).newPage();await N.goto(J.url());await N.waitForTimeout(600);ok(await N.locator('#cd').count()===1&&await N.locator('#ck').count()===0,'la même adresse dans un autre navigateur ne redemande pas le lien');await N.close();
 await J.evaluate(()=>{put('pnj-kael','npcs',{notes:'Il ronfle.'});});
 await K.evaluate(()=>{put('pnj-kael','npcs',{role:'Capitaine du sloop'});});
 await att(2200);
@@ -84,7 +85,7 @@ await A.evaluate(()=>{put('pnj-nessa','npcs',{notes:'Note de l’ancien codex.'}
 const sauve=await A.evaluate(()=>LZString.compressToEncodedURIComponent(pack(true)));await A.context().close();
 const Gr=await (await b.newContext({serviceWorkers:'block',viewport:{width:390,height:800}})).newPage();Gr.on('pageerror',e=>err.push('PAGE '+e.message));
 await Gr.goto(U+'/codex/#k='+E+'&s='+sauve);await Gr.waitForTimeout(600);
-ok((await Gr.textContent('#d')).includes('Reprendre une sauvegarde')&&Gr.url()===U+'/codex/','le codex demande avant de reprendre la sauvegarde, et nettoie l’adresse');
+ok((await Gr.textContent('#d')).includes('Reprendre une sauvegarde')&&Gr.url()===U+'/codex/#k='+E,'le codex demande avant de reprendre la sauvegarde, et nettoie l’adresse');
 await Gr.click('[data-a=arrok]');await Gr.waitForSelector('#cd');await Gr.fill('#cd',CODES.griselle);await Gr.waitForSelector('[data-a=close]');await Gr.click('[data-a=close]');await att(2500);s=await srv();
 const pg=Object.keys(s.base).find(c=>c.includes('/p_griselle_'));
 ok(s.base['g/'+E+'/codex']['pnj-nessa'].f.notes==='Note de l’ancien codex.'&&pg&&s.base[pg]['np-old'].f.content==='Eirwen.'&&s.base[pg]['sheet-griselle'].f.force===1,'notes du groupe, perso et page privée de l’ancien codex sont en ligne');

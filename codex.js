@@ -138,11 +138,11 @@ if(ch){persist();soft()}status()},e=>{if(c!==col(st))return;delete subs[st];read
 /* L'espace privé suit le perso choisi */
 function subP(){const c=pCol();if(c===pOn&&subs.p)return;stop('p');R.p={};ready.p=false;pOn=c;sub('p')}
 /* Changer de groupe retire de l'appareil les notes de l'ancien (elles restent en ligne), pour ne pas les verser dans le nouveau */
-function newKey(k){if(S.gk&&S.gk!==k&&S.gkv){S.r={};S.p={};S.seen={}}S.gk=k;delete S.gkv;persist()}
+function newKey(k){if(S.gk&&S.gk!==k&&S.gkv){S.r={};S.p={};S.seen={}}S.gk=k;delete S.gkv;persist();adresse()}
 function setKey(k){stop('r');stop('p');Q.forEach(t=>clearTimeout(t));Q.clear();work.length=0;bad.clear();R={r:{},p:{}};ready={r:false,p:false};pOn='';newKey(k);net='off';if(dlg.open)dlg.close();online();render();suite()}
-/* Ce que le lien apporte : la clé du groupe (#k=), une sauvegarde à reprendre (#s=), un document à révéler envoyé par le Grimoire (#d=). L'adresse est nettoyée aussitôt. */
+/* Ce que le lien apporte : la clé du groupe (#k=), une sauvegarde à reprendre (#s=), un document à révéler envoyé par le Grimoire (#d=). La clé reste dans l'adresse, pour suivre quand on passe d'un navigateur intégré (Discord…) au vrai navigateur ; le reste en est retiré. */
+function adresse(){try{history.replaceState(null,'',location.pathname+location.search+(S.gk?'#k='+S.gk:''))}catch(e){}}
 function lien(){const h=location.hash.slice(1);if(!h)return;const p={};h.split('&').forEach(x=>{const i=x.indexOf('=');if(i>0)p[x.slice(0,i)]=x.slice(i+1)});
-try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
 const k=cleDe(p.k||''),z=v=>{try{return JSON.parse(LZString.decompressFromEncodedURIComponent(v))}catch(e){return null}};
 if(k&&k!==S.gk){if(S.gk&&S.gkv)KN=k;else newKey(k)}
 if(p.d){const d=z(p.d);if(d&&typeof d==='object'){const t=(k,n)=>typeof d[k]==='string'?d[k].slice(0,n):'';ASK={_neuf:1,src:t('src',80),title:t('title',120),found:t('found',160),kind:t('kind',60),text:t('text',20000)}}}
@@ -527,7 +527,7 @@ if(t.tagName==='TEXTAREA'&&m.contains(t)){t.style.height='auto';t.style.height=M
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.h){const v=['lvl','force'].includes(d.h)?+t.value:t.value,ch={[d.h]:v};if(d.h==='cls')ch.sub='';if(d.h==='force')ch.c_apn=Math.max(1,v);setS(ch);t.blur();render()}else if(d.f==='parent'){t.blur();const x=get(d.id);let q=x,n=0;while(q.parent&&get(q.parent)&&n++<9)q=get(q.parent);reg=q.id;render()}else if(d.rel&&t.value){const x=get(d.rel);put(x.id,x.t,{rel:[...(x.rel||[]),t.value]});t.blur();render()}});
 m.addEventListener('input',e=>{const d=e.target.dataset;if(d.dt===undefined&&d.dw===undefined)return;const i=+(d.dt??d.dw),l=[...datesOf(get('accueil'))];while(l.length<=i)l.push('|');const c=cutD(l[i]);c[d.dt!==undefined?0:1]=e.target.value.replace(/\|/g,'/');l[i]=c.join('|');put('accueil','home',{dates:l})});
 m.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.d;if(k)e.target.open?D.add(k):D.delete(k)},true);
-function boot(){load();$('#qw').insertAdjacentHTML('afterbegin',ic('search'));$('#loupe').innerHTML=ic('search');for(const i in S.p){const x=S.p[i];if(x.t==='notes'&&!x.f.who){x.f.who=sid();x.u.who=1}}if(!S.nv){delete S.col;S.nv=1}if(S.col)applyCol(okCol(S.col));lien();status();render();suite();online();veille()}
+function boot(){load();$('#qw').insertAdjacentHTML('afterbegin',ic('search'));$('#loupe').innerHTML=ic('search');for(const i in S.p){const x=S.p[i];if(x.t==='notes'&&!x.f.who){x.f.who=sid();x.u.who=1}}if(!S.nv){delete S.col;S.nv=1}if(S.col)applyCol(okCol(S.col));lien();adresse();status();render();suite();online();veille()}
 /* Appli installable : le codex s'ouvre sans réseau, et prévient quand une nouvelle version est prête */
 let MAJ=false;function veille(){if(!('serviceWorker'in navigator)||!/^https:$|^http:$/.test(location.protocol)||(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))return;
 const neuf=r=>{if(r.waiting&&navigator.serviceWorker.controller){NEUF=r;soft()}};
