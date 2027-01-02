@@ -338,9 +338,11 @@ html:has(.hfx){scroll-padding-top:200px}
 .raz{margin:18px 0 0;text-align:right}
 
 /* Sprites : une ligne par perso (ordre de LP), 18 images de 54 x 49 : 2 au repos, 8 qui vacillent, 8 de chute */
-.idl{width:54px;height:49px;flex:none;align-self:flex-end;background:url(persos.webp) 0 calc(var(--r)*-49px)/972px 245px no-repeat;image-rendering:pixelated;animation:idl 1.12s steps(1) infinite;filter:drop-shadow(0 1px 2px #000a)}
+.idl{width:54px;height:49px;flex:none;align-self:flex-end;background:url(persos.webp) 0 calc(var(--r)*-49px)/1836px 245px no-repeat;image-rendering:pixelated;animation:idl 1.12s steps(1) infinite;filter:drop-shadow(0 1px 2px #000a)}
 .idl.mal{background-position-x:-324px;animation:vac 1.5s steps(8) infinite}.idl.ko{background-position-x:-918px;animation:none}.idl.ko.tombe{animation:chu .96s steps(8)}
-@keyframes idl{50%{background-position-x:-54px}}@keyframes vac{from{background-position-x:-108px}to{background-position-x:-540px}}@keyframes chu{from{background-position-x:-540px}to{background-position-x:-972px}}
+.idl.fat{background-position-x:-1620px;animation:ess 1.5s steps(1) infinite}.idl.fat.plie{animation:gen .44s steps(4),ess 1.5s steps(1) infinite}.idl.fat.leve{animation:rel .88s steps(8),ess 1.5s steps(1) infinite}
+.idl.leve{animation:rel .88s steps(8),idl 1.12s steps(1) infinite}.idl.mal.leve{animation:rel .88s steps(8),vac 1.5s steps(8) infinite}
+@keyframes idl{50%{background-position-x:-54px}}@keyframes vac{from{background-position-x:-108px}to{background-position-x:-540px}}@keyframes chu{from{background-position-x:-540px}to{background-position-x:-972px}}@keyframes gen{from{background-position-x:-1404px}to{background-position-x:-1620px}}@keyframes ess{0%{background-position-x:-1620px}17%{background-position-x:-1674px}34%{background-position-x:-1728px}50%{background-position-x:-1782px}67%{background-position-x:-1728px}84%{background-position-x:-1674px}}@keyframes rel{from{background-position-x:-972px}to{background-position-x:-1404px}}
 .hid.avs>div:first-of-type{flex:0 1 auto}.hid.avs .hbt{margin-left:auto}
 .fpj .idl{align-self:center}
 @media(max-width:640px){.hid.avs>.med{display:none}.hid.avs{gap:6px}}
