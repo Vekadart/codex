@@ -377,7 +377,7 @@ html:has(.hfx){scroll-padding-top:200px}
 .dsp td .oui{background:var(--ok);border-color:var(--ok);color:#0b2412}.dsp td .oui::after{content:'✓'}
 .dsp td .non{background:#3a1d1a;border-color:var(--bad);color:var(--bad)}.dsp td .non::after{content:'✗'}
 .dsp tr.tous,.dsp tr.tous .moi{background:var(--gold);color:var(--on)}.dsp tr.tous th small{color:var(--on);font-weight:700}.dsp tr.tous td .oui{border-color:#1f5a2a}
-.ban.dok{border:2px solid var(--gold);background:#3b2f17}.ban.dok p::first-letter{text-transform:uppercase}
+.ban.dok{border:2px solid var(--gold);background:#3b2f17}.ban.dok p::first-letter,.ban.dok .jr::first-letter{text-transform:uppercase}.ban.dok .jr{display:inline-block}.ban.dok .row{margin-top:8px}
 .rw.dok{border:2px solid var(--gold);background:#3b2f17}.rw .sub::first-letter{text-transform:uppercase}
 .dgens{max-width:720px}.dg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)}
 .dg input{flex:1 1 110px;min-width:0;min-height:40px;background:var(--in);border:1px solid var(--ln);border-radius:3px;padding:4px 10px}.dg select{flex:0 1 130px;min-height:40px;background:var(--in);border:1px solid var(--ln);border-radius:3px}
