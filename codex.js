@@ -383,23 +383,28 @@ const setS=ch=>put(sid(),'sheet',ch,true);
 const step=(k,v,mx,l)=>`<div class="pips"><button data-a="step" data-k="${k}" data-v="${Math.max(0,v-1)}" aria-label="${l} : retirer 1">−</button><span class="num">${v}</span><button data-a="step" data-k="${k}" data-v="${Math.min(mx,v+1)}" aria-label="${l} : ajouter 1">+</button></div>`;
 /* ---------- Dates : les dispos pour la prochaine partie ---------- */
 /* Rien à préparer : le calendrier montre tout seul les 5 prochains week-ends (vendredi à dimanche), ou, en mode vacances,
-   les 4 prochaines semaines entières. Tout tient dans une seule fiche du groupe, « dispo » : un champ par jour et par personne
-   (« 2027-01-08-<personne> » : « oui », sinon pas disponible) ; « n- » son nom, « pj- » le perso qu'elle joue, « off- » absente, « del- » retirée ;
-   « vac » pour le mode vacances. Chacun coche la colonne liée à son perso ; le MJ peut tout cocher et règle la liste. */
+   les 4 prochaines semaines entières. Chacun coche la colonne liée à son perso ; le MJ peut tout cocher et règle la liste.
+   Deux sortes de fiches, parce que la base refuse une fiche de plus de 80 champs :
+   « joueurs » : par personne, « n- » son nom, « pj- » le perso qu'elle joue, « off- » absente, « del- » retirée ; « vac » pour le mode vacances.
+   « dispo-<personne>-2027-01 » : un mois d'une personne, un champ par jour (« 08 » : « oui », sinon pas disponible).
+   La fiche « dispo » (version 2027-01-02d et avant) mélangeait tout : elle est encore lue, plus jamais écrite. */
 const GENS={};/* aucun prénom dans le code (le dépôt est public) : le MJ les ajoute dans l'appli, ils restent dans la base du groupe */
 const jourISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 /* midi : un changement d'heure ne fait jamais sauter un jour */
 function calendrier(vac,auj){const t=auj||new Date(),n=new Date(t.getFullYear(),t.getMonth(),t.getDate(),12),j=n.getDay(),plus=(d,k)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k,12),
 d0=vac?plus(n,-((j+6)%7)):plus(n,j===0?-2:j===6?-1:(5-j+7)%7),long=vac?7:3;
 return Array.from({length:vac?4:5},(_,i)=>i).map(w=>{const deb=plus(d0,7*w),fin=plus(deb,long-1),L=[];for(let i=0;i<long;i++){const d=plus(deb,i);if(d>=n)L.push(d)}return{deb,fin,L}})}
-const dispos=()=>{const r=own(S.r,'dispo');return r?r.f:{}};
+const dispos=()=>{const a=own(S.r,'dispo'),b=own(S.r,'joueurs');return{...(a?a.f:{}),...(b?b.f:{})}};
+const jourF=(j,i)=>{const r=own(S.r,'dispo-'+i+'-'+j.slice(0,7));return r?r.f[j.slice(8)]:undefined};
+const coche=(f,j,i)=>{const v=jourF(j,i);return(v===undefined||v===null?f[j+'-'+i]:v)==='oui'};
+const setJ=(j,i,v)=>put('dispo-'+i+'-'+j.slice(0,7),'dispo',{[j.slice(8)]:v});
 const gens=f=>[...new Set([...Object.keys(GENS),...Object.keys(f).filter(k=>k.startsWith('n-')).map(k=>k.slice(2)).sort()])].filter(i=>f['del-'+i]!=='1').map(i=>({i,n:String(f['n-'+i]||own(GENS,i)||'?'),off:f['off-'+i]==='1',pj:f['pj-'+i]||''}));
 const presents=f=>gens(f).filter(g=>!g.off);
 const maColonne=f=>S.me&&gens(f).find(g=>g.pj===S.me)||null;
-const rep=(f,d,i)=>{return f[jourISO(d)+'-'+i]==='oui'?'oui':''};
+const rep=(f,d,i)=>{return coche(f,jourISO(d),i)?'oui':''};
 const tous=(f,d)=>{const L=presents(f);return L.length>0&&L.every(g=>rep(f,d,g.i)==='oui')};
 const peut=g=>S.me==='mj'||S.me==='obs'||(!!S.me&&g.pj===S.me);
-const setD=ch=>put('dispo','dispo',ch);
+const setD=ch=>put('joueurs','dispo',ch);
 /* Redessine sans faire bouger la page : ce qu'on vient de toucher reste au même endroit de l'écran */
 function garde(sel){const y=()=>{const e=sel&&m.querySelector(sel);return e?e.getBoundingClientRect().top:null},a=y();render();const b=y();if(a!==null&&b!==null&&Math.abs(b-a)>1)scrollBy(0,b-a)}
 /* Les parties affichées à l'accueil : le MJ y ajoute en un geste une date où tout le monde est là */
@@ -979,7 +984,7 @@ const seen=id=>{const n=Date.now()+5;S.seen[id]=n;all().forEach(x=>{if(x.t==='ms
 function finish(){const x=E&&get(E);E='';if(x&&x.t!=='msg'&&TD(x.t).n in x&&!x[TD(x.t).n]&&!TD(x.t).f.some(f=>f[2]==='a'&&x[f[0]]))put(x.id,x.t,{del:1},x._p)}
 function goTo(id){const x=get(id);if(!x)return;finish();$('#q').value='';S.tab=tabOf(x.t);if(x.t==='places'){let q=x,n=0;while(q.parent&&get(q.parent)&&n++<9)q=get(q.parent);reg=q.id}else flt[x.t]='';if(x.t==='notes')seg=x._p?'me':'grp';if(x.t==='obj'){S.hv='inv';S.iv='';if(S.me==='mj')invP=x.who;else if(isNew(x))NV.add(id)}O.add(id);seen(id);persist();render();clos();scrollTo(0,0);const o=x.t==='obj'&&document.getElementById('ob-'+id);if(o)o.scrollIntoView({block:'center'})}
 const ACT={
-dsp(b){const i=b.dataset.k,d=b.dataset.d,g=gens(dispos()).find(x=>x.i===i);if(!g||!peut(g))return;const k=d+'-'+i,q=`[data-a=dsp][data-d="${d}"][data-k="${i}"]`;setD({[k]:dispos()[k]==='oui'?'':'oui'});garde(q);const n=m.querySelector(q);if(n)n.focus({preventScroll:true})},
+dsp(b){const i=b.dataset.k,d=b.dataset.d,g=gens(dispos()).find(x=>x.i===i);if(!g||!peut(g))return;const q=`[data-a=dsp][data-d="${d}"][data-k="${i}"]`;setJ(d,i,coche(dispos(),d,i)?'':'oui');garde(q);const n=m.querySelector(q);if(n)n.focus({preventScroll:true})},
 dabs(b){if(S.me!=='mj')return;const i=b.dataset.k,k='off-'+i;D.add('dsp-gens');setD({[k]:dispos()[k]==='1'?'':'1'});garde(`[data-a=dabs][data-k="${i}"]`)},
 dret(b){if(S.me!=='mj')return;const k='del-'+b.dataset.k;D.add('dsp-gens');setD({[k]:'1'});garde('#dnew');toast('Joueur retiré.',()=>{setD({[k]:''});garde('#dnew')})},
 dremet(b){if(S.me!=='mj')return;setD({['del-'+b.dataset.k]:''});garde('#dnew')},
