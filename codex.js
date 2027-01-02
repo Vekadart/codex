@@ -231,7 +231,7 @@ matchMedia('(min-width:780px)').addEventListener('change',()=>{if(S)soft()});
 
 const defs=()=>{const o={...T};all().filter(x=>x.t==='tab'&&x.name).forEach(x=>o[x.id]=custom(x.name));return o};
 const TD=t=>own(T,t)||own(defs(),t)||custom('Fiches');
-const FIX=['home','hero','cale','rules','guide'],tabOf=t=>t==='recap'?'home':t==='butin'?'cale':t==='obj'?'hero':t;
+const FIX=['home','hero','dates','cale','rules','guide'],tabOf=t=>t==='recap'?'home':t==='butin'?'cale':t==='obj'?'hero':t;
 const isNew=x=>x._u&&(x.t!=='obj'||x.who===moi())&&x.by&&x.by!==me()&&x._u>(S.seen[x.id]||0);
 const msgs=(id,A)=>A.filter(x=>x.t==='msg'&&x.ref===id).sort((a,b)=>a.at-b.at);
 const fresh=(x,A)=>isNew(x)||msgs(x.id,A).some(isNew);
@@ -241,10 +241,10 @@ function soft(){if(dlg.open&&$('#mw')&&!pp){late=true;return mapDraw()}if(typing
 m.addEventListener('focusout',()=>{clearTimeout(focT);focT=setTimeout(()=>{if(late&&!typing()){late=false;render()}},500)});
 function render(){late=false;const A=all(),df=defs();if(!FIX.includes(S.tab)&&!df[S.tab])S.tab='home';const q=$('#q').value.trim();document.documentElement.classList.toggle('plein',S.tab==='hero'&&q.length<2&&isF());vuInv(A,q);nav(A,df);
 let h=banner(A);
-if(q.length>1)h+=search(q,A,df);else if(S.tab==='hero')h+=hero(A);else if(S.tab==='home')h+=home(A,df);else if(S.tab==='cale')h+=cale(A);else if(S.tab==='rules')h+=rules();else if(S.tab==='guide')h+=guide();else if(S.tab==='places')h+=world(A);else h+=list(S.tab,A,df[S.tab]);
+if(q.length>1)h+=search(q,A,df);else if(S.tab==='hero')h+=hero(A);else if(S.tab==='home')h+=home(A,df);else if(S.tab==='dates')h+=dates();else if(S.tab==='cale')h+=cale(A);else if(S.tab==='rules')h+=rules();else if(S.tab==='guide')h+=guide();else if(S.tab==='places')h+=world(A);else h+=list(S.tab,A,df[S.tab]);
 const l=m.querySelector('.dt>.pan'),y=l?l.scrollTop:0,i=l&&l.id;m.innerHTML=h;grow();const n=m.querySelector('.dt>.pan');if(n&&n.id===i)n.scrollTop=y;decor()}
 function nav(A,df){const c={},N=new Set();A.forEach(x=>{if(x.t==='msg'){const p=get(x.ref);if(p&&isNew(x)&&!isNew(p)){const t=tabOf(p.t);(c[t]=c[t]||new Set).add(p.id);N.add(p.id)}}else if(df[x.t]&&isNew(x)){const t=tabOf(x.t);(c[t]=c[t]||new Set).add(x.id);N.add(x.id)}});c.home=N;
-const n=k=>c[k]?c[k].size:0,L=[['home','home','Accueil'],['hero',S.me||'hero','Perso'],...['quests','npcs','mysteres','docs','notes','places','factions','liens'].map(k=>[k,T[k].i,T[k].l]),['cale','cale','Cale'],['rules','rules','Règles'],...Object.entries(df).filter(([k])=>!T[k]).map(([k,d])=>[k,'chest',d.l])];
+const n=k=>c[k]?c[k].size:0,L=[['home','home','Accueil'],['hero',S.me||'hero','Perso'],...['quests','npcs','mysteres','docs','notes','places','factions','liens'].map(k=>[k,T[k].i,T[k].l]),['cale','cale','Cale'],['rules','rules','Règles'],...Object.entries(df).filter(([k])=>!T[k]).map(([k,d])=>[k,'chest',d.l]),['dates','hour','Dates']];
 $('#navd').innerHTML='<nav aria-label="Menu">'+L.map(([k,i,l])=>`<button data-a="tab" data-k="${k}" class="${S.tab===k?'on':''}${['quests','places','rules'].includes(k)?' sep':''}"${S.tab===k?' aria-current="page"':''}>${ic(i)}${esc(l)}${n(k)?`<b title="Nouveautés">${n(k)}</b>`:''}</button>`).join('')+'</nav>';
 const Q=['home','hero','quests','places'],r=L.filter(x=>!Q.includes(x[0])).reduce((a,x)=>a+n(x[0]),0);
 const bar=$('#barre'),sb=bar.scrollTop,W=matchMedia('(min-width:780px)').matches;bar.innerHTML=L.map(([k,i,l])=>`<button data-a="tab" data-k="${k}" class="${S.tab===k?'on':''}${Q.includes(k)?'':' plus'}">${ic(i)}<span>${esc(l)}</span>${n(k)?`<b>${n(k)}</b>`:''}</button>`).join('')+`<button data-a="menu" class="menu${Q.includes(S.tab)?'':' on'}">${ic(W?'search':'menu')}${W?'Chercher':'Menu'}${r&&!W?`<b>${r}</b>`:''}</button>`;bar.scrollTop=sb;
@@ -357,6 +357,7 @@ h+='<div class="acc2"><div>';
 if(rc[0]){seenQ(rc[0]);h+=`<article class="parch reg"><p class="mu" style="margin:0">Précédemment, dans Astrea</p>${E===rc[0].id?'':`<h2>${esc(rc[0].title||'(sans titre)')}</h2>`}${R(rc[0],1)}</article>`}
 h+=rc.slice(1).map(x=>`<details data-d="r-${x.id}"${D.has('r-'+x.id)||E===x.id?' open':''}><summary>${esc(x.title||'(sans titre)')}</summary><div>${R(x)}</div></details>`).join('')+(mj?`<p>${plus('recap')}</p>`:'')+'</div><div>';
 const qs=A.filter(x=>x.t==='quests'&&(x.status||QS[0])===QS[0]),c=get('cale'),my=A.filter(x=>x.t==='mysteres'&&x.status!=='Résolu').length,nb=(n,s)=>n+' '+s+(n>1?'s':''),cn=t=>A.filter(x=>x.t===t&&!x._p).length;
+h+=datesAccueil();
 if(qs.length)h+=`<h2 style="margin-top:12px">Quêtes en cours</h2>${qs.slice(0,5).map(x=>`<button class="rw" data-a="go" data-id="${x.id}">${los(x)}<span class="tx"><span class="ttl">${esc(nom(x))}</span><span class="sub">${esc(String(x.summary||'').split('\n').filter(Boolean).pop()||'')}</span></span></button>`).join('')}`;
 h+=`<h2>Le sloop</h2><button class="card hud" style="width:100%;text-align:left" data-a="tab" data-k="cale"><span class="lg">${ic('plank')}<span>Coque</span>${vie(Math.min(6,+c.coque||0))}</span><span class="lg">${ic('crate')}<span>Rations</span><b>${nb(+c.rations||0,'caisse')}</b></span><span class="lg">${ic('piece')}<span>Or du groupe</span><b>${[[+c.coffres||0,'coffre'],[+c.sacs||0,'sac'],[+c.poignees||0,'poignée']].filter(x=>x[0]).map(x=>nb(...x)).join(', ')||'Rien'}</b></span></button>${docsH(A)}<button class="rw" data-a="tab" data-k="mysteres">${ic('mysteres')}<span class="tx"><span class="ttl">${my?nb(my,'mystère')+' sans réponse':'Tous les mystères sont résolus'}</span></span></button><button class="rw" data-a="map">${ic('places')}<span class="tx"><span class="ttl">Suivre le sloop sur la carte</span></span></button>${[['liens','Liens entre PJ',cn('liens')?cn('liens')+' à lire':'À vous de les écrire'],['factions','Factions',nb(cn('factions'),'connue')]].map(([k,l,t])=>`<button class="rw" data-a="tab" data-k="${k}">${ic(k)}<span class="tx"><span class="ttl">${l}</span></span><span class="nt">${t}</span></button>`).join('')}</div></div>`;
 const nw=A.filter(x=>df[x.t]&&x.t!=='recap'&&fresh(x,A)).map(x=>{const l=[x,...msgs(x.id,A)].filter(isNew).sort((p,q)=>q._u-p._u)[0];return{x,l}}).sort((p,q)=>q.l._u-p.l._u);
@@ -379,6 +380,43 @@ const sid=()=>'sheet-'+(S.me==='x'?slug(S.meName)||'x':S.me||'x');
 const sheet=()=>{const p=PCS[S.me]||{},r=S.p[sid()],o={cls:p.c||'',sub:p.s||'',lvl:2,force:0,c_fav:3,c_die:0,c_emb:0,k_st:0,k_die:'d6',k_rg:'Mêlée',k_ty:'physiques',...(S.me==='kaya'?{k_name:'Mister Gorgonzola',k_kind:'Grand élan'}:{}),...sans(r)};/* une fiche reçue d'ailleurs peut contenir n'importe quoi : niveau, Force et classe sont remis d'aplomb avant tout affichage */o.lvl=Math.min(10,Math.max(1,Math.round(+o.lvl)||2));o.force=Math.min(6,Math.max(-1,Math.round(+o.force)||0));if(!own(CL,o.cls))o.cls='';return o};
 const setS=ch=>put(sid(),'sheet',ch,true);
 const step=(k,v,mx,l)=>`<div class="pips"><button data-a="step" data-k="${k}" data-v="${Math.max(0,v-1)}" aria-label="${l} : retirer 1">−</button><span class="num">${v}</span><button data-a="step" data-k="${k}" data-v="${Math.min(mx,v+1)}" aria-label="${l} : ajouter 1">+</button></div>`;
+/* ---------- Dates : les dispos pour la prochaine partie ---------- */
+/* Rien à préparer : le calendrier montre tout seul les 4 prochains week-ends (vendredi à dimanche), ou, en mode vacances,
+   les 4 prochaines semaines entières. Tout tient dans une seule fiche du groupe, « dispo » : un champ par jour et par personne
+   (« 2027-01-08-<personne> » : « oui », « non » ou vide) ; « n- » son nom, « pj- » le perso qu'elle joue, « off- » absente, « del- » retirée ;
+   « vac » pour le mode vacances. Chacun coche la colonne liée à son perso ; le MJ peut tout cocher et règle la liste. */
+const GENS={};/* aucun prénom dans le code (le dépôt est public) : le MJ les ajoute dans l'appli, ils restent dans la base du groupe */
+const jourISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+/* midi : un changement d'heure ne fait jamais sauter un jour */
+function calendrier(vac,auj){const t=auj||new Date(),n=new Date(t.getFullYear(),t.getMonth(),t.getDate(),12),j=n.getDay(),plus=(d,k)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k,12),
+d0=vac?plus(n,-((j+6)%7)):plus(n,j===0?-2:j===6?-1:(5-j+7)%7),long=vac?7:3;
+return[0,1,2,3].map(w=>{const deb=plus(d0,7*w),fin=plus(deb,long-1),L=[];for(let i=0;i<long;i++){const d=plus(deb,i);if(d>=n)L.push(d)}return{deb,fin,L}})}
+const dispos=()=>{const r=own(S.r,'dispo');return r?r.f:{}};
+const gens=f=>[...new Set([...Object.keys(GENS),...Object.keys(f).filter(k=>k.startsWith('n-')).map(k=>k.slice(2)).sort()])].filter(i=>f['del-'+i]!=='1').map(i=>({i,n:String(f['n-'+i]||own(GENS,i)||'?'),off:f['off-'+i]==='1',pj:f['pj-'+i]||''}));
+const presents=f=>gens(f).filter(g=>!g.off);
+const maColonne=f=>S.me&&gens(f).find(g=>g.pj===S.me)||null;
+const rep=(f,d,i)=>{const v=f[jourISO(d)+'-'+i];return v==='oui'||v==='non'?v:''};
+const tous=(f,d)=>{const L=presents(f);return L.length>0&&L.every(g=>rep(f,d,g.i)==='oui')};
+const peut=g=>S.me==='mj'||S.me==='obs'||(!!S.me&&g.pj===S.me);
+const setD=ch=>put('dispo','dispo',ch);
+const jl=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).replace(/ 1 /,' 1er ');
+const periode=(a,b)=>{const u=d=>d.getDate()===1?'1er':d.getDate(),M=d=>d.toLocaleDateString('fr-FR',{month:'long'});return'du '+u(a)+(a.getMonth()===b.getMonth()?'':' '+M(a))+' au '+u(b)+' '+M(b)};
+function dates(){const f=dispos(),vac=f.vac==='1',mj=S.me==='mj',C=calendrier(vac),J=C.flatMap(w=>w.L),L=presents(f),abs=gens(f).filter(g=>g.off),ok=J.filter(d=>tous(f,d)),mc=maColonne(f),moi=mc&&!mc.off?mc.i:'',reste=moi?J.filter(d=>!rep(f,d,moi)).length:0;
+let h=tete('Dates',vac?'Mode vacances : tous les jours des 4 prochaines semaines.':'Les 4 prochains week-ends.',mj?`<button data-a="vac">${vac?'Revenir aux week-ends':'Mode vacances'}</button>`:'');
+if(ok.length)h+=`<div class="ban dok"><b>Tout le monde est dispo</b><p>${ok.map(d=>esc(jl(d))).join(', ')}.</p></div>`;
+h+=`<p class="mu sm">${mj?'Touche une case pour la changer : disponible, pas disponible, puis vide. Tu peux cocher pour tout le monde.':moi?'Touche tes cases : une fois si tu es dispo, deux fois si tu ne l’es pas.'+(reste?' <b>Il te reste '+reste+' jour'+(reste>1?'s':'')+' à remplir.</b>':''):!S.me?'Entre ton code pour cocher tes dispos.':mc?'Tu es noté absent pour le moment.':'Demande à ton MJ de relier ta colonne à ton perso.'}${abs.length?'<br>Absents, pas comptés : '+abs.map(g=>esc(g.n)).join(', ')+'.':''}</p>`;
+const medG=g=>med(g.pj||'x');
+const T=`<thead><tr><th><span class="sr">Jour</span></th>${L.map(g=>`<th scope="col" class="${g.i===moi?'moi':''}">${medG(g)}<span>${esc(g.n)}</span></th>`).join('')}</tr></thead>`;
+if(!L.length&&!mj)h+='<p class="mu">Ton MJ n’a pas encore ajouté les joueurs.</p>';
+if(L.length)h+=`<div class="pan dsp"><table>${T}${C.filter(w=>w.L.length).map(w=>`<tbody><tr class="sem"><th colspan="${L.length+1}" scope="rowgroup">${vac?'Semaine':'Week-end'} ${periode(w.deb,w.fin)}</th></tr>${w.L.map(d=>{const t=tous(f,d),n=L.filter(g=>rep(f,d,g.i)==='oui').length;return`<tr class="${t?'tous':''}"><th scope="row"><b>${d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')} ${d.getDate()}</b><small>${t?'Tous là':n+' sur '+L.length}</small></th>${L.map(g=>{const v=rep(f,d,g.i),l=g.n+', '+jl(d)+' : '+(v==='oui'?'disponible':v==='non'?'pas disponible':'pas de réponse');return`<td class="${g.i===moi?'moi':''}">${peut(g)?`<button class="${v}" data-a="dsp" data-d="${jourISO(d)}" data-k="${g.i}" aria-label="${esc(l)}" title="${esc(l)}"></button>`:`<i class="${v}" role="img" aria-label="${esc(l)}" title="${esc(l)}"></i>`}</td>`}).join('')}</tr>`}).join('')}</tbody>`).join('')}</table></div>`;
+if(mj)h+=gensMJ(f);
+return h}
+/* La liste des joueurs, pour le MJ seulement */
+function gensMJ(f){const G=gens(f),ret=Object.keys(f).filter(k=>k.startsWith('del-')&&f[k]==='1').map(k=>k.slice(4));
+return`<details class="vol dgens" data-d="dsp-gens"${D.has('dsp-gens')||G.every(g=>!g.pj)?' open':''}><summary>${ic('hero')}<span>Les joueurs</span><small>${presents(f).length} comptés</small></summary><div><p class="mu sm">${G.length?'Change un nom':'Ajoute d’abord chaque joueur en bas de cette liste'}, choisis le perso que chacun joue (c’est ce qui lui donne le droit de cocher sa colonne), et mets de côté un absent.</p>${G.map(g=>`<div class="dg"><input data-dn="${g.i}" value="${esc(g.n)}" maxlength="14" aria-label="Nom"><select data-dp="${g.i}" aria-label="Perso joué par ${esc(g.n)}"><option value="">Perso ?</option>${[...LP,'mj'].map(k=>`<option value="${k}"${g.pj===k?' selected':''}>${k==='mj'?'MJ':PCS[k].n}</option>`).join('')}</select><button class="mini${g.off?' off':''}" data-a="dabs" data-k="${g.i}" aria-pressed="${!g.off}">${g.off?'Absent':'Présent'}</button><button class="mini" data-a="dret" data-k="${g.i}" aria-label="Retirer ${esc(g.n)}">✕</button></div>`).join('')}<div class="dg"><input id="dnew" placeholder="Nouveau joueur" maxlength="14" aria-label="Nom du nouveau joueur"><button data-a="dplus">Ajouter</button></div>${ret.length?`<p class="mu sm">Retirés : ${ret.map(i=>`<button class="mini" data-a="dremet" data-k="${esc(i)}">Remettre ${esc(String(f['n-'+i]||own(GENS,i)||'?'))}</button>`).join(' ')}</p>`:''}</div></details>`}
+/* Sur l'accueil : la date qui réunit tout le monde, ou ce qu'il reste à remplir */
+function datesAccueil(){const f=dispos(),J=calendrier(f.vac==='1').flatMap(w=>w.L),d=J.find(x=>tous(f,x)),mc=maColonne(f),r=mc&&!mc.off?J.filter(x=>!rep(f,x,mc.i)).length:0;
+return`<button class="rw${d?' dok':''}" data-a="tab" data-k="dates">${ic('hour')}<span class="tx"><span class="ttl">${d?'Tout le monde est dispo':'Les dispos du groupe'}</span><span class="sub">${d?esc(jl(d)):r?r+' jour'+(r>1?'s':'')+' à remplir':'Voir le calendrier'}</span></span></button>`}
 /* Codes des joueurs, chiffrés avec le code du MJ */
 const LISTE='22215200136137220863',LP=['joris','kaya','griselle','maeve','guerrit'];
 function codesMJ(){if(!S.mjk||hsh('astrea|mj|'+S.mjk)!==LOCK.mj)return null;const k=hsh('liste|0|'+S.mjk)+hsh('liste|1|'+S.mjk),t=[...LISTE].map((d,i)=>(+d+20-parseInt(k[i],16))%10).join('');return LP.map((n,i)=>[n,t.slice(i*4,i*4+4)])}
@@ -934,6 +972,12 @@ const seen=id=>{const n=Date.now()+5;S.seen[id]=n;all().forEach(x=>{if(x.t==='ms
 function finish(){const x=E&&get(E);E='';if(x&&x.t!=='msg'&&TD(x.t).n in x&&!x[TD(x.t).n]&&!TD(x.t).f.some(f=>f[2]==='a'&&x[f[0]]))put(x.id,x.t,{del:1},x._p)}
 function goTo(id){const x=get(id);if(!x)return;finish();$('#q').value='';S.tab=tabOf(x.t);if(x.t==='places'){let q=x,n=0;while(q.parent&&get(q.parent)&&n++<9)q=get(q.parent);reg=q.id}else flt[x.t]='';if(x.t==='notes')seg=x._p?'me':'grp';if(x.t==='obj'){S.hv='inv';S.iv='';if(S.me==='mj')invP=x.who;else if(isNew(x))NV.add(id)}O.add(id);seen(id);persist();render();clos();scrollTo(0,0);const o=x.t==='obj'&&document.getElementById('ob-'+id);if(o)o.scrollIntoView({block:'center'})}
 const ACT={
+dsp(b){const i=b.dataset.k,d=b.dataset.d,g=gens(dispos()).find(x=>x.i===i);if(!g||!peut(g))return;const v=dispos()[d+'-'+i];setD({[d+'-'+i]:v==='oui'?'non':v==='non'?'':'oui'});render();const n=m.querySelector(`[data-a=dsp][data-d="${d}"][data-k="${i}"]`);if(n)n.focus({preventScroll:true})},
+dabs(b){if(S.me!=='mj')return;const k='off-'+b.dataset.k;D.add('dsp-gens');setD({[k]:dispos()[k]==='1'?'':'1'});render()},
+dret(b){if(S.me!=='mj')return;const k='del-'+b.dataset.k;D.add('dsp-gens');setD({[k]:'1'});render();toast('Joueur retiré.',()=>{setD({[k]:''});render()})},
+dremet(b){if(S.me!=='mj')return;setD({['del-'+b.dataset.k]:''});render()},
+dplus(){if(S.me!=='mj')return;const e=$('#dnew'),n=e.value.trim().slice(0,14);if(!n)return e.focus();const i=uid();D.add('dsp-gens');e.blur();setD({['n-'+i]:n});render()},
+vac(){if(S.me!=='mj')return;put('dispo','dispo',{vac:dispos().vac==='1'?'':'1'});render()},
 wind(){S.wind=!S.wind;persist();windPaint()},guide(){if(dlg.open)dlg.close();finish();$('#q').value='';S.tab='guide';S.gd=1;persist();render();scrollTo(0,0);clos()},nogd(){S.gd=1;persist();render()},
 map(){mapOpen()},mz(b){const w=$('#mw');mapZoom(+b.dataset.k,w.clientWidth/2,w.clientHeight/2);mapPaint()},mode(b){MM=b.dataset.k;pp=null;mpk='';mapDraw();mapHint()},
 unstep(){const s=get('navire');if((s.route||[]).length>1){put('navire','ship',{route:s.route.slice(0,-1)});mapDraw()}},
@@ -1042,6 +1086,7 @@ else if(d.hi){setS({[d.hi]:t.value})}else if(d.fi){setF({[d.fi]:t.value});if($('
 if(t.tagName==='TEXTAREA'&&m.contains(t)){t.style.height='auto';t.style.height=Math.max(80,t.scrollHeight+2)+'px'}});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.asc!==undefined){const n=+d.asc,v=t.value,[a,b]=(cartes().asc||'-').split('-'),x=n?(a||v):v,y=n?v:(!b||b===a?v:b);setC({asc:x&&y?x+'-'+y:''});t.blur();render()}else if(d.fc){setC({[d.fc]:t.value});t.blur();render()}else if(d.lc!==undefined){lv().co[+d.lc]={k:t.value};t.blur();render()}else if(d.ld!==undefined){const c=lv().co[+d.ld];if(c)c.d=t.value;t.blur();render()}else if(d.lv==='xn'&&lv().op.some(o=>o.k==='xp'))setTimeout(()=>{if(!typing())render();else late=true},0);else if(d.fs){(d.z?setF2:setF)({[d.fs]:t.value});t.blur();render()}else if(d.h){const v=['lvl','force'].includes(d.h)?+t.value:t.value,ch={[d.h]:v};if(d.h==='cls')ch.sub='';if(d.h==='force')ch.c_apn=Math.max(1,v);setS(ch);t.blur();render()}else if(d.f==='parent'){t.blur();const x=get(d.id);let q=x,n=0;while(q.parent&&get(q.parent)&&n++<9)q=get(q.parent);reg=q.id;render()}else if(d.rel&&t.value){const x=get(d.rel);put(x.id,x.t,{rel:[...(x.rel||[]),t.value]});t.blur();render()}});
 m.addEventListener('input',e=>{const d=e.target.dataset;if(d.dt===undefined&&d.dw===undefined)return;const i=+(d.dt??d.dw),l=[...datesOf(get('accueil'))];while(l.length<=i)l.push('|');const c=cutD(l[i]);c[d.dt!==undefined?0:1]=e.target.value.replace(/\|/g,'/');l[i]=c.join('|');put('accueil','home',{dates:l})});
+m.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(S.me!=='mj'||!d)return;if(d.dp){D.add('dsp-gens');setD({['pj-'+d.dp]:t.value});t.blur();render()}else if(d.dn){const v=t.value.trim().slice(0,14);D.add('dsp-gens');if(v)setD({['n-'+d.dn]:v});soft()}});
 m.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.d;if(k)e.target.open?D.add(k):D.delete(k)},true);
 function boot(){load();$('#qw').insertAdjacentHTML('afterbegin',ic('search'));$('#loupe').innerHTML=ic('search');for(const i in S.p){const x=S.p[i];if(x.t==='notes'&&!x.f.who){x.f.who=sid();x.u.who=1}}if(!S.nv){delete S.col;S.nv=1}if(S.col)applyCol(okCol(S.col));lien();adresse();status();render();suite();online();veille()}
 /* Appli installable : le codex s'ouvre sans réseau, et prévient quand une nouvelle version est prête */
