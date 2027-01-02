@@ -7,6 +7,8 @@ C'est une appli web installable. Elle s'ouvre avec le **lien d'invitation** donn
 ## Comment c'est fait
 
 - `index.html`, `style.css`, `codex.js`, `icones.js` : l'appli, sans étape de fabrication. Ce qui est dans le dépôt est ce qui est servi.
+- `classes.js`, `domaines.js` : les classes et les cartes de domaine de la fiche de perso, résumées.
+- `persos.webp`, `gorgonzola.webp` : les sprites animés des persos.
 - `sw.js` : garde l'appli sur l'appareil pour qu'elle s'ouvre sans réseau. **À chaque mise en ligne, changer `VERSION`** : c'est ce qui annonce la nouvelle version aux joueurs.
 - `firebase-*-compat.js` : la bibliothèque Firebase, hébergée ici. Les notes vivent dans une base Firestore.
 - `outils/essais/` : une fausse base et des séances d'essai automatiques (voir le fichier LISEZMOI du dossier).

@@ -17,9 +17,9 @@ const regle=(p,ecrit,apres)=>{const m=p.match(/^g\/([^/]+)\/([^/]+)(?:\/([^/]+))
 const fond=(a,b)=>{const o={...a};for(const k in b){const v=b[k];o[k]=v&&typeof v==='object'&&!Array.isArray(v)&&o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])?fond(o[k],v):v}return o};
 const envoi=col=>{const docs=Object.entries(base[col]||{}).map(([id,data])=>({id,data}));for(const e of ecoutes)if(e.col===col)e.res.write('data: '+JSON.stringify({docs})+'\n\n')};
 const corps=req=>new Promise(r=>{let b='';req.on('data',c=>b+=c);req.on('end',()=>r(b?JSON.parse(b):{}))});
-http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x');const J=(o,c=200)=>{res.writeHead(c,{'content-type':'application/json'});res.end(JSON.stringify(o))};
+http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x');const J=(o,c=200)=>{res.writeHead(c,{'content-type':'application/json','access-control-allow-origin':'*'});res.end(JSON.stringify(o))};
  if(u.pathname==='/__fs/ecoute'){const col=u.searchParams.get('col');if(panne){res.writeHead(503);return res.end()}if(!regle(col,false))return J({code:'permission-denied'},403);
-  res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache'});const e={col,res};ecoutes.add(e);req.on('close',()=>ecoutes.delete(e));journal.push(['lire',col,Object.keys(base[col]||{}).length]);return envoi(col)}
+  res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache','access-control-allow-origin':'*'});const e={col,res};ecoutes.add(e);req.on('close',()=>ecoutes.delete(e));journal.push(['lire',col,Object.keys(base[col]||{}).length]);return envoi(col)}
  if(u.pathname==='/__fs/ecris'){const b=await corps(req);if(panne){res.writeHead(503);return res.end()}if(quota)return J({code:'resource-exhausted'},429);
   const col=b.col,p=col+'/'+b.id,avant=(base[col]||{})[b.id],apres=b.mode==='merge'?fond(avant||{},b.data):b.mode==='update'?{...avant,...b.data}:b.data;
   if(b.mode==='update'&&!avant)return J({code:'not-found'},404);

@@ -7,7 +7,7 @@ const ok=(c,m)=>{assert(c,m);console.log('  ✓',m)};
  await p.goto(U+'/codex/#k='+E);await p.waitForTimeout(500);await p.fill('#cd','7696');await p.waitForSelector('[data-a=close]');await p.click('[data-a=close]');
  await p.evaluate(()=>navigator.serviceWorker.ready);await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
  const n=await p.evaluate(async()=>{const k=await caches.keys();const c=await caches.open(k[0]);return{k,n:(await c.keys()).length}});
- ok(n.k.length===1&&n.n===19,'le service worker a gardé les '+n.n+' fichiers de l’appli ('+n.k[0]+')');
+ ok(n.k.length===1&&n.n===23,'le service worker a gardé les '+n.n+' fichiers de l’appli ('+n.k[0]+')');
  await p.evaluate(()=>put('pnj-kael','npcs',{notes:'Avant la coupure.'}));await p.waitForTimeout(1500);
  await ctx.setOffline(true);await p.reload();await p.waitForTimeout(1500);
  ok(await p.evaluate(()=>S.me==='joris'&&get('pnj-kael').notes==='Avant la coupure.'&&!!document.querySelector('#navd nav')),'sans réseau, le codex se rouvre avec le perso et les notes');
